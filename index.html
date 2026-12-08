@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saturnspark AI 訓練營 | 3 小時零基礎實戰</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons UMD -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .bot-float {
+      animation: floatBot 3s ease-in-out infinite;
+    }
+    @keyframes fallConfetti {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg) scale(0.6); opacity: 0; }
+    }
+    .confetti-piece {
+      animation: fallConfetti 2.5s ease-in forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printable-certificate, #printable-certificate * { visibility: visible !important; }
+      #printable-certificate {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-50 via-pink-50/40 to-amber-50/60 text-slate-800 selection:bg-sky-300 selection:text-slate-900">
+
+  <!-- Confetti Overlay -->
+  <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden hidden"></div>
+
+  <!-- Top Navigation & Gamified HUD -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-sky-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-md shadow-sky-200 text-white">
+          <i data-lucide="rocket" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-lg tracking-tight text-slate-800">Saturnspark AI 訓練營</span>
+            <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-xs font-extrabold">
+              3 小時零基礎實戰 ✨
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">由完全唔識到親手寫出第一個程式</p>
+        </div>
+      </div>
+
+      <!-- XP, Optional API Key & Unlock Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-3.5 py-1.5 flex items-center gap-3">
+          <div class="flex items-center gap-1.5 text-amber-600 font-black text-sm">
+            <i data-lucide="zap" class="w-4 h-4 fill-amber-400 text-amber-500"></i>
+            <span id="xp-display">0 / 1800 XP</span>
+          </div>
+          <div class="hidden md:block w-24 h-2.5 bg-amber-200/70 rounded-full overflow-hidden">
+            <div id="xp-bar" class="h-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button onclick="openApiModal()" title="設定 Supabase 後端代理或 Gemini API Key" class="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer flex items-center gap-1">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span id="api-status-label">離線模擬模式</span>
+        </button>
+
+        <button id="header-cert-btn" onclick="openCertModal()" class="hidden items-center gap-1.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xs sm:text-sm shadow-md animate-pulse cursor-pointer">
+          <i data-lucide="award" class="w-4 h-4"></i> 領取證書
+        </button>
+
+        <button id="header-unlock-btn" onclick="unlockAllDemo()" title="HR / 導師快速預覽全部關卡與證書" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-700 text-xs font-extrabold transition cursor-pointer">
+          🔓 導師試玩全解鎖
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- Mission Map Stepper -->
+    <section class="bg-white/90 border-2 border-sky-100 rounded-3xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-4 h-4 text-sky-500"></i> 訓練營闖關地圖（總時長約 180 分鐘）
+        </span>
+        <button onclick="resetProgress()" class="text-xs text-slate-400 hover:text-rose-500 flex items-center gap-1 font-bold transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 重設進度
+        </button>
+      </div>
+      <div id="level-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Active Stage Container -->
+    <section class="bg-white border-2 border-sky-100 rounded-3xl p-5 sm:p-8 shadow-xl shadow-sky-100/50 space-y-6">
+      <!-- Level Header -->
+      <div id="stage-header" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-slate-100"></div>
+
+      <!-- Dynamic Stage Body -->
+      <div id="stage-body"></div>
+    </section>
+
+    <!-- Bottom Badge Showcase Bar -->
+    <section class="bg-white/90 border-2 border-amber-100 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div class="flex items-center gap-2 text-xs font-extrabold text-slate-600">
+        <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> 已收集成就徽章：
+      </div>
+      <div id="badges-list" class="flex flex-wrap gap-2"></div>
+    </section>
+  </main>
+
+  <!-- Supabase & AI Engine Settings Modal -->
+  <div id="api-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border-2 border-sky-200 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-8">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-emerald-500"></i> Supabase 後端與 AI 引擎設定
+        </h3>
+        <button onclick="closeApiModal()" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold cursor-pointer">關閉</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        填入你嘅 <strong>Supabase Project URL</strong> 同 <strong>Anon Public Key</strong>，即可安全呼叫 Supabase Edge Function（隱藏 Gemini Key）並自動儲存同事畢業紀錄至 <code>certificates</code> 資料表：
+      </p>
+      <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">🔗 Supabase Project URL</label>
+          <input id="sb-url-input" type="text" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full bg-white border-2 border-slate-200 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">🔑 Supabase Anon Public Key</label>
+          <input id="sb-anon-input" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-white border-2 border-slate-200 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">⚡ Edge Function 路徑名稱（用作安全代理 AI）</label>
+          <input id="sb-func-input" type="text" placeholder="super-responder" value="super-responder" class="w-full bg-white border-2 border-slate-200 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono outline-none" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="testSupabaseConnection()" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 text-xs font-extrabold cursor-pointer">🧪 儲存並測試連線</button>
+        <button onclick="clearApiKey()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">清除並用離線模式</button>
+        <button onclick="saveApiKey()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">儲存 Supabase 設定</button>
+      </div>
+      <div id="sb-test-result" class="hidden text-xs p-3 rounded-xl border font-medium leading-relaxed"></div>
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">唔確定 Edge Function 代碼有冇漏 CORS？</span>
+        <button onclick="copyEdgeFunctionTemplate(this)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">📋 複製最新 Edge Function 代碼</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graduation Certificate Modal -->
+  <div id="cert-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border-2 border-sky-200 rounded-3xl max-w-4xl w-full p-6 sm:p-8 space-y-6 shadow-2xl my-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-2xl bg-amber-100 text-amber-600">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-slate-800">Saturnspark AI 訓練營畢業證書生成器</h2>
+            <p class="text-xs text-slate-500">輸入你嘅姓名同部門，即時製作專屬證書並下載保存</p>
+          </div>
+        </div>
+        <button onclick="closeCertModal()" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold cursor-pointer">關閉</button>
+      </div>
+
+      <!-- Inputs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-sky-50/80 p-4 rounded-2xl border-2 border-sky-200">
+        <div>
+          <label class="block text-xs font-extrabold text-sky-700 mb-1.5">👤 學員姓名（將印於證書正中央）</label>
+          <input id="cert-name-input" oninput="updateCertPreview()" type="text" placeholder="例如：陳大文 / Chris Chan" class="w-full bg-white border-2 border-sky-200 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-sky-700 mb-1.5">🏢 所屬部門</label>
+          <input id="cert-dept-input" oninput="updateCertPreview()" type="text" placeholder="例如：營運部 / 市場部 / 客戶服務部" class="w-full bg-white border-2 border-sky-200 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none" />
+        </div>
+      </div>
+
+      <!-- Printable Certificate Card -->
+      <div id="printable-certificate" class="relative bg-gradient-to-br from-white via-sky-50 to-blue-50 text-slate-900 rounded-2xl p-6 sm:p-10 border-8 border-sky-600 shadow-2xl overflow-hidden">
+        <div class="border-2 border-amber-400 rounded-xl p-5 sm:p-8 text-center space-y-4 relative">
+          <div class="text-xs sm:text-sm font-extrabold tracking-widest text-sky-700 uppercase">
+            SATURNSPARK AI ACADEMY • Saturnspark 人工智能訓練營
+          </div>
+          <div class="space-y-1">
+            <h1 class="text-3xl sm:text-5xl font-black tracking-widest text-slate-900">畢 業 證 書</h1>
+            <div class="text-xs font-bold tracking-[0.25em] text-slate-500">CERTIFICATE OF COMPLETION</div>
+          </div>
+          <p class="text-sm text-slate-600 pt-2">茲證明</p>
+          <div class="py-1">
+            <div id="cert-display-name" class="text-2xl sm:text-4xl font-black text-sky-800 border-b-2 border-slate-300 inline-block px-8 pb-2">
+              Saturnspark 傑出學員
+            </div>
+            <div id="cert-display-dept" class="text-xs sm:text-sm font-bold text-slate-600 mt-2">
+              所屬部門：創新發展部
+            </div>
+          </div>
+          <p class="text-xs sm:text-base text-slate-700 max-w-xl mx-auto leading-relaxed">
+            已順利完成 <strong>3 小時《從零到寫程式：Saturnspark AI 實戰訓練營》</strong>全部實戰關卡，掌握 Prompt 詠唱、辦公自動化、AI 視覺設計及 Vibe Coding 應用程式開發技能，特發此狀以資鼓勵。
+          </p>
+          <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 border-t border-slate-200">
+            <div class="text-center sm:text-left space-y-1">
+              <div><strong>頒發日期：</strong><span id="cert-date-text"></span></div>
+              <div><strong>訓練積分：</strong><span id="cert-xp-text">1800</span> XP（全部通關）</div>
+            </div>
+            <div class="w-24 h-24 rounded-full bg-amber-100 border-4 border-amber-500 flex flex-col items-center justify-center shadow-inner shrink-0 px-1">
+              <span class="text-[9.5px] font-black text-amber-800 tracking-tight">SATURNSPARK</span>
+              <span class="text-[9px] font-bold text-amber-700">AI CERTIFIED</span>
+              <i data-lucide="star" class="w-3.5 h-3.5 text-amber-600 fill-amber-500 mt-0.5"></i>
+            </div>
+            <div class="text-center sm:text-right space-y-1">
+              <div><strong>證書編號：</strong><span id="cert-id-text"></span></div>
+              <div><strong>簽發機構：</strong>Saturnspark AI Academy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="cert-sync-status" class="text-xs font-bold text-slate-500"></div>
+        <div class="flex flex-wrap items-center gap-3 ml-auto">
+          <button onclick="window.print()" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-sm transition cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i> 列印 / 儲存 PDF
+          </button>
+          <button onclick="downloadCertificatePng()" class="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-sm shadow-lg shadow-amber-200 transition cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i> 下載高清證書 & 同步紀錄
+          </button>
+        </div>
+      </div>
+      <canvas id="cert-canvas" class="hidden"></canvas>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // ==========================================
+    // 1. CURRICULUM DATA & SUPABASE CONFIG
+    // ==========================================
+    const STORAGE_KEY = 'saturnspark_ai_academy_html_v1';
+    const SB_CONFIG_STORAGE = 'saturnspark_supabase_config_v1';
+    // Pre-configured Saturnspark Supabase Credentials (Safe Public Publishable Key)
+    const DEFAULT_SUPABASE_URL = 'https://xlgcehmlvgstglvkozes.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_fGsFsxxyENFn_3j5PFXryg_trZkT_zx';
+    const DEFAULT_SUPABASE_FUNC = 'super-responder';
+
+    const LEVELS = [
+      {
+        id: 1,
+        code: 'LV.01',
+        title: 'Prompt 詠唱術',
+        subtitle: '指令救火隊',
+        duration: '45 分鐘',
+        xp: 350,
+        badge: '黃金咒語詠唱者',
+        color: 'from-violet-400 to-purple-500',
+        icon: 'wand-2',
+        description: '掌握【角色＋背景＋任務＋格式】黃金四式，將廢話指令變成神級輸出！'
+      },
+      {
+        id: 2,
+        code: 'LV.02',
+        title: '日常辦公自動化',
+        subtitle: '效率大挑戰',
+        duration: '50 分鐘',
+        xp: 400,
+        badge: '辦公自動化達人',
+        color: 'from-emerald-400 to-teal-500',
+        icon: 'briefcase',
+        description: '實戰日常 Email 潤飾、混亂 WhatsApp 變待辦、Excel 公式秒解同埋公司活動宣傳文案！'
+      },
+      {
+        id: 3,
+        code: 'LV.03',
+        title: 'AI 繪圖與視覺設計詠唱',
+        subtitle: '視覺魔法師',
+        duration: '45 分鐘',
+        xp: 450,
+        badge: '視覺魔法設計師',
+        color: 'from-sky-400 to-indigo-500',
+        icon: 'palette',
+        description: '學識【主體＋風格＋光影色調＋構圖比例】繪圖公式，零設計底子都整到海報同簡報插圖！'
+      },
+      {
+        id: 4,
+        code: 'BOSS',
+        title: 'Vibe Coding 實戰',
+        subtitle: '無痛寫 Code 與自製小工具',
+        duration: '40 分鐘',
+        xp: 600,
+        badge: 'Saturnspark AI 創客大師',
+        color: 'from-rose-400 to-pink-500',
+        icon: 'rocket',
+        description: '用廣東話指揮 AI 改網頁特效，再親手打造你人生第一個可運行嘅工作小程式，解鎖畢業證書！'
+      }
+    ];
+
+    const LEVEL1_MISSIONS = [
+      {
+        id: 1,
+        scenario: '情境一：你想請 AI 幫你寫一封 Email 婉拒供應商加價，但保持友好合作關係。',
+        badPrompt: '「幫我寫封 email 唔好加價。」',
+        blocks: {
+          role: [
+            { id: 'r1', label: '你係 Saturnspark 嘅資深採購專員', score: 25, good: true },
+            { id: 'r2', label: '你係一個好惡嘅收數佬', score: 5, good: false }
+          ],
+          context: [
+            { id: 'c1', label: '我哋同對方合作咗兩年，但今年部門預算凍結，無法接受 15% 加幅', score: 25, good: true },
+            { id: 'c2', label: '我今日心情唔係幾好', score: 5, good: false }
+          ],
+          task: [
+            { id: 't1', label: '寫一封婉拒加價嘅電郵，並提出維持原價續約一年嘅替代方案', score: 25, good: true },
+            { id: 't2', label: '隨便寫幾句覆佢算啦', score: 5, good: false }
+          ],
+          format: [
+            { id: 'f1', label: '語氣專業禮貌、中英對照、字數 150 字以內', score: 25, good: true },
+            { id: 'f2', label: '寫成一首七言絕詩', score: 5, good: false }
+          ]
+        },
+        goodOutput: `Subject: Renewal Discussion & Pricing Proposal - Saturnspark\n\nDear [Supplier Name],\n\n感謝貴公司過去兩年對 Saturnspark 嘅優質服務同支持。收到貴司最新嘅報價調整通知，我哋非常重視彼此嘅長期合作關係。\n\n由於我哋本年度嘅整體營運預算已經鎖定，現階段確實未能承擔 15% 嘅價格上調。為咗延續雙方嘅雙贏合作，我哋誠意建議以現有價格續約 12 個月，並承諾維持穩定嘅訂單量。\n\n期待下星期與您通話詳談！\n\nBest regards,\n[Your Name] | Saturnspark`
+      },
+      {
+        id: 2,
+        scenario: '情境二：老細剛開完會，喺群組掉咗一大段語音轉文字，你要整理畀全組睇。',
+        badPrompt: '「整理呢段嘢。」',
+        blocks: {
+          role: [
+            { id: 'r1', label: '你係高效能專案經理（PM）', score: 25, good: true },
+            { id: 'r2', label: '你係八卦雜誌記者', score: 5, good: false }
+          ],
+          context: [
+            { id: 'c1', label: '以下係部門週會嘅口語紀錄，入面有好多重複同離題內容', score: 25, good: true },
+            { id: 'c2', label: '呢段嘢好長我唔想睇', score: 5, good: false }
+          ],
+          task: [
+            { id: 't1', label: '抽取出所有「決議事項」同「跟進項目（Action Items）」', score: 25, good: true },
+            { id: 't2', label: '幫我數下入面有幾多個「啦」字', score: 5, good: false }
+          ],
+          format: [
+            { id: 'f1', label: '用 Markdown 表格列出：事項、負責人、截止日期', score: 25, good: true },
+            { id: 'f2', label: '全部連埋一段唔好分段', score: 5, good: false }
+          ]
+        },
+        goodOutput: `📋 部門週會行動清單 (Action Items)\n\n• 更新 Q4 客戶簡報數據 ｜ 負責人：Ken ｜ 截止：星期三 17:00\n• 確認新同事入職電腦配置 ｜ 負責人：Mandy ｜ 截止：星期四 12:00\n• 預約下週五跨部門對接會議 ｜ 負責人：David ｜ 截止：星期五 15:00\n\n💡 核心決議：下月起統一使用共用雲端資料夾管理版本。`
+      }
+    ];
+
+    const LEVEL2_TASKS = [
+      {
+        id: 'email',
+        badge: '任務 A • 專業電郵潤飾',
+        title: '高情商回覆客戶延期要求',
+        rawInput: '「陳生唔好意思，批貨因為船期延誤要遲三日先到，我哋會盡快安排，請見諒。」',
+        defaultPrompt: '請將以下口語訊息改寫成一封專業、得體且令客戶安心嘅商務電郵（繁體中文），表達歉意並承諾每日主動跟進物流進度：「陳生唔好意思，批貨因為船期延誤要遲三日先到，我哋會盡快安排，請見諒。」',
+        hint: '試下加入「語氣誠懇」、「提供補償或跟進承諾」等要求！',
+        fallbackResponse: `主旨：關於貴司訂單最新船期與配送進度通知\n\n陳先生 您好：\n\n感謝貴司一直以來對 Saturnspark 嘅信任與支持。\n\n謹此通知，由於近日國際海運船期出現輕微調動，貴司是次訂購之貨品預計將順延三個工作天送達。對於此變動為貴司帶來嘅不便，我哋深表歉意。\n\n為確保貨品順利交付，我哋已安排專人密切追蹤最新物流動態，並會每日向您匯報最新進度，務求喺貨品抵港後第一時間安排優先派送。\n\n如有任何查詢或需要協助之處，歡迎隨時與我聯絡。\n\n順祝 商安\nSaturnspark 客戶服務團隊 謹上`
+      },
+      {
+        id: 'whatsapp',
+        badge: '任務 B • 混亂訊息整理',
+        title: '將群組長文轉成清晰待辦清單',
+        rawInput: '「喂阿明，聽日兩點個客上嚟記得叫前台準備水同咖啡，仲有份合約印兩份，另外 Sarah 話下星期三團建要今日內統計邊個唔食牛，同埋幫我問埋 IT 部新同事部 MacBook 幾時到。」',
+        defaultPrompt: '請幫我將以下 WhatsApp 群組訊息整理成清晰嘅「今日必做」同「明日準備」待辦事項清單（To-Do List），每項標註負責人或相關部門：「喂阿明，聽日兩點個客上嚟記得叫前台準備水同咖啡，仲有份合約印兩份，另外 Sarah 話下星期三團建要今日內統計邊個唔食牛，同埋幫我問埋 IT 部新同事部 MacBook 幾時到。」',
+        hint: '叫 AI 按「緊急程度」或「時間先後」分類會更易睇！',
+        fallbackResponse: `✅ 整理後行動清單 (To-Do List)\n\n🔥 今日內必做：\n• [ ] 團建飲食統計：向同事收集下週三團建「不吃牛肉」名單，並回覆 Sarah。\n• [ ] 設備進度跟進：向 IT 部查詢新同事 MacBook 嘅預計到達日期。\n\n📅 明日 14:00 前準備（客戶到訪）：\n• [ ] 接待安排：通知前台準備樽裝水及咖啡。\n• [ ] 文件準備：列印客戶合約一式兩份備用。`
+      },
+      {
+        id: 'excel',
+        badge: '任務 C • Excel 公式救星',
+        title: '用廣東話問出複雜 Excel 公式',
+        rawInput: '我有張報表，A欄係同事名，B欄係部門，C欄係銷售額。我想自動計出「市場部」而且銷售額大過 50,000 嘅總金額。',
+        defaultPrompt: '我唔識寫 Excel 公式。我有張報表，A欄係同事名，B欄係部門，C欄係銷售額（第2行到第100行）。請給我一條可以直接複製貼上嘅 Excel 公式，計算出「B欄等於市場部」而且「C欄大過 50000」嘅銷售額總和，並用簡單廣東話解釋條公式點運作。',
+        hint: '唔使背 SUMIFS 語法，直接講清楚邊一欄有乜嘢數據就得！',
+        fallbackResponse: `📊 專屬 Excel 公式（直接複製即可使用）：\n\n=SUMIFS(C2:C100, B2:B100, "市場部", C2:C100, ">50000")\n\n💡 廣東話原理拆解：\n1. SUMIFS 係「多條件加總」嘅意思。\n2. C2:C100（第一個）：代表最後要加總邊一欄嘅數字（銷售額）。\n3. B2:B100, "市場部"：第一個條件，只揀選部門係「市場部」嘅行數。\n4. C2:C100, ">50000"：第二個條件，同時要符合銷售額大過 50,000。`
+      },
+      {
+        id: 'announcement',
+        badge: '任務 D • 活動宣傳文案',
+        title: '撰寫吸睛嘅團隊下午茶通告',
+        rawInput: '「聽日星期五下晝四點 pantry 有蛋撻同珍珠奶茶請大家食，慶祝今個月達標，叫大家準時出嚟攞。」',
+        defaultPrompt: '請幫我將以下訊息改寫成一段活潑、開心、有 Emoji 嘅 Saturnspark 內部 Slack/WhatsApp 公告，吸引同事準時參加：「聽日星期五下晝四點 pantry 有蛋撻同珍珠奶茶請大家食，慶祝今個月達標，叫大家準時出嚟攞。」',
+        hint: '試下要求 AI 加啲可愛 Emoji 同埋倒數氣氛！',
+        fallbackResponse: `🎉 【Saturnspark 快樂星期五 • 達標慶功下午茶！】 🧋🥧\n\n各位努力嘅小夥伴們！多謝大家今個月齊心協力，我哋順利達標啦！🚀✨\n\n為咗慰勞大家，聽日特別準備咗超邪惡下午茶補給站：\n📅 時間：聽日（星期五）16:00 準時開餐\n📍 地點：公司 Pantry 休閒區\n🎁 美食清單：新鮮出爐酥皮蛋撻 🥧 ＋ 冰涼手搖珍珠奶茶 🧋\n\n手快有手慢無，聽日四點記得放低手頭上嘅工作，一齊出嚟輕鬆傾計充電啦！💖`
+      }
+    ];
+
+    const IMAGE_SUBJECTS = [
+      { id: 'welcome', label: '團隊 Welcome Lunch 海報', en: 'A diverse joyful team celebrating Welcome Lunch together around a modern office table with gourmet food and Saturnspark rocket mascot', shortDesc: '新人歡迎午宴宣傳海報' },
+      { id: 'launch', label: '新產品發布會 Banner', en: 'A futuristic glowing rocket launching from a sleek digital laptop screen surrounded by floating AI data nodes and stars', shortDesc: '社交媒體與官網橫幅' },
+      { id: 'brainstorm', label: '簡報封面：創意腦力激盪', en: 'Two colleagues collaborating with floating holographic lightbulbs, colorful sticky notes, and clean geometric charts in a bright studio', shortDesc: '週會簡報視覺插畫' }
+    ];
+
+    const IMAGE_STYLES = [
+      { id: 'pixar3d', label: '3D 彼思黏土立體風', en: '3D Pixar and claymation style, soft rounded textures, cinema 4D octane render', badge: '3D 立體' },
+      { id: 'cyberpunk', label: '賽博朋克霓虹科技風', en: 'Cyberpunk futuristic neon aesthetic, glowing cyan and magenta rim lights, high-tech sci-fi art', badge: '霓虹科幻' },
+      { id: 'flatvector', label: '極簡扁平商業插畫風', en: 'Modern minimalist flat vector illustration, clean corporate tech editorial style, crisp geometric shapes', badge: '商務扁平' },
+      { id: 'ghibli', label: '吉卜力療癒水彩手繪風', en: 'Studio Ghibli inspired hand-painted watercolor illustration, warm whimsical brushwork, dreamy atmosphere', badge: '療癒水彩' }
+    ];
+
+    const IMAGE_LIGHTING = [
+      { id: 'golden', label: '溫暖陽光金黃色調', en: 'warm golden hour sunlight, soft volumetric sunbeams, uplifting amber and cream palette' },
+      { id: 'neon', label: '電光藍紫對比光影', en: 'dramatic electric cyan and violet studio lighting, glowing highlights, high contrast' },
+      { id: 'pastel', label: '清新馬卡龍柔光', en: 'soft diffused studio lighting, fresh mint, sky blue and coral pastel color palette' }
+    ];
+
+    const IMAGE_RATIOS = [
+      { id: '16:9', label: '16:9 簡報/橫幅闊屏', en: 'wide cinematic composition, clean negative space for title text --ar 16:9', aspectClass: 'aspect-video max-w-full' },
+      { id: '1:1', label: '1:1 IG 貼文正方圖', en: 'centered symmetrical hero composition, balanced framing --ar 1:1', aspectClass: 'aspect-square max-w-[280px] mx-auto' },
+      { id: '9:16', label: '9:16 手機海報/Story', en: 'vertical poster composition, dynamic upward perspective --ar 9:16', aspectClass: 'aspect-[9/14] max-w-[210px] mx-auto' }
+    ];
+
+    const IMAGE_RESCUE_QUIZ = [
+      {
+        id: 'q1',
+        title: 'Option A：求其打幾個字',
+        prompt: '「幫我畫一幅同事開會嘅圖，要靚啲。」',
+        score: 25,
+        isBest: false,
+        feedback: '太籠統啦！AI 唔知你想要卡通定真人相、唔知乜嘢光線，好容易畫出怪異手指或者老土圖庫相。'
+      },
+      {
+        id: 'q2',
+        title: 'Option B：堆砌無關關鍵字',
+        prompt: '「開會、電腦、4K、超高清、大師傑作、油畫、太空人、恐龍。」',
+        score: 45,
+        isBest: false,
+        feedback: '雖然加咗畫質詞，但「油畫＋太空人＋恐龍」風格互相打架，畫面會變得好混亂！'
+      },
+      {
+        id: 'q3',
+        title: 'Option C：套用四大黃金視覺公式',
+        prompt: '「【主體】三位亞洲年輕同事喺現代玻璃會議室圍住發光全息圖表討論；【風格】3D 彼思立體動畫風；【光影】溫暖晨光透過落地玻璃灑入；【構圖】廣角鏡頭，右側留白方便加簡報標題 --ar 16:9」',
+        score: 100,
+        isBest: true,
+        feedback: '滿分神級 Prompt！主體清晰、風格統一、光影有層次，仲貼心預留咗「右側留白」方便放簡報文字，真正職場高手級數！'
+      }
+    ];
+
+    const IMAGE_COMPOSITION_CHALLENGE = [
+      {
+        id: 'c1',
+        scenario: '手機 IG Story / 活動直度海報',
+        options: ['16:9 橫幅', '1:1 正方形', '9:16 直度全屏'],
+        answer: '9:16 直度全屏',
+        tip: '手機直度螢幕最啱用 --ar 9:16，上下空間充足方便加標題！'
+      },
+      {
+        id: 'c2',
+        scenario: '公司週會 PowerPoint 簡報封面圖',
+        options: ['16:9 橫幅', '1:1 正方形', '9:16 直度全屏'],
+        answer: '16:9 橫幅',
+        tip: '現代簡報投影片全部都係 16:9 闊螢幕比例，唔會出現黑邊！'
+      }
+    ];
+
+    const VIBE_FEATURES = [
+      { id: 'theme', label: '✨ 指令 A：暗黑霓虹科技風', prompt: '「幫我將成個任務板轉做深色賽博朋克風格，加埋發光霓虹藍邊框！」' },
+      { id: 'priority', label: '🔥 指令 B：緊急優先級標籤', prompt: '「幫每項任務加一個可以點擊切換『緊急』狀態嘅紅色高亮標籤！」' },
+      { id: 'celebrate', label: '📊 指令 C：完成進度打氣條', prompt: '「喺頂部加一條自動計算完成百分比嘅進度條同埋鼓勵字句！」' }
+    ];
+
+    const FALLBACK_CAPSTONE_HTML = `<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  body { font-family: sans-serif; background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #f8fafc; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 90vh; }
+  .card { background: rgba(30, 41, 59, 0.92); border: 2px solid #38bdf8; border-radius: 20px; padding: 24px; max-width: 420px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.4); text-align: center; }
+  h2 { margin: 0 0 8px; color: #38bdf8; }
+  p { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+  .wheel { background: #0f172a; border: 2px dashed #f43f5e; border-radius: 16px; padding: 22px; font-size: 22px; font-weight: bold; color: #fbbf24; margin-bottom: 18px; min-height: 32px; }
+  button { background: linear-gradient(90deg, #f43f5e, #ec4899); color: white; border: none; padding: 12px 24px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; transition: transform 0.15s; }
+  button:active { transform: scale(0.96); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 16px; }
+  .tag { background: #334155; padding: 4px 10px; border-radius: 99px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>🍜 Saturnspark 午餐決定器</h2>
+    <p>唔使再問「今日食乜好」，一鍵交畀 AI 命運之輪！</p>
+    <div class="wheel" id="result">撳下面掣開始抽籤 👇</div>
+    <button onclick="spin()">🎲 幫我決定今日 Lunch！</button>
+    <div class="tags" id="list"></div>
+  </div>
+  <script>
+    const foods = ["🍱 日式三文魚丼", "🍜 招牌雲吞麵", "🥗 健康牛油果沙律", "🍛 泰式海南雞飯", "🍔 手工牛肉漢堡", "🥟 滬式小籠包套餐", "🍝 意式卡邦尼意粉"];
+    document.getElementById('list').innerHTML = foods.map(f => '<span class="tag">' + f + '</span>').join('');
+    function spin() {
+      const el = document.getElementById('result');
+      let count = 0;
+      const timer = setInterval(() => {
+        el.innerText = foods[Math.floor(Math.random() * foods.length)];
+        count++;
+        if (count > 12) {
+          clearInterval(timer);
+          el.innerText = "🎉 就決定食：" + el.innerText;
+        }
+      }, 70);
+    }
+  <\/script>
+</body>
+</html>`;
+
+    // ==========================================
+    // 3. SUPABASE EDGE FUNCTION & DB INTEGRATION
+    // ==========================================
+    function getSupabaseConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SB_CONFIG_STORAGE) || '{}');
+        const savedFunc = saved.funcName && saved.funcName !== 'saturnspark-ai' ? saved.funcName : DEFAULT_SUPABASE_FUNC;
+        return {
+          url: (saved.url || DEFAULT_SUPABASE_URL || '').replace(/\/functions\/v1\/.*$/, '').replace(/\/$/, ''),
+          anonKey: saved.anonKey || DEFAULT_SUPABASE_ANON_KEY || '',
+          funcName: savedFunc
+        };
+      } catch (e) {
+        return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY, funcName: DEFAULT_SUPABASE_FUNC };
+      }
+    }
+
+    async function callGeminiWithFallback(userPrompt, systemInstruction, fallbackText) {
+      const sb = getSupabaseConfig();
+      if (!sb.url || !sb.anonKey) {
+        await new Promise(r => setTimeout(r, 650));
+        return { text: fallbackText, isLiveAI: false };
+      }
+
+      const edgeUrl = `${sb.url}/functions/v1/${encodeURIComponent(sb.funcName)}`;
+      const payload = { prompt: userPrompt, systemInstruction };
+      // Only attach Bearer/apikey headers if using legacy eyJ... JWT; omit for sb_publishable_ to prevent Gateway 401/CORS blocks
+      const headers = {
+        'Content-Type': 'application/json'
+      };
+      if (sb.anonKey.startsWith('eyJ')) {
+        headers['apikey'] = sb.anonKey;
+        headers['Authorization'] = `Bearer ${sb.anonKey}`;
+      }
+
+      const delays = [800];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
+          const response = await fetch(edgeUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!response.ok) {
+            const errBody = await response.text().catch(() => '');
+            throw new Error(`HTTP ${response.status}: ${errBody}`);
+          }
+          const result = await response.json();
+          if (result?.error) throw new Error(result.error);
+          const text = result?.text || result?.choices?.[0]?.message?.content || result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text && text.trim()) return { text: text.trim(), isLiveAI: true };
+          throw new Error('Empty response');
+        } catch (err) {
+          console.warn('Supabase AI proxy attempt failed:', err);
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            return { text: fallbackText, isLiveAI: false, errorDetail: err.message };
+          }
+        }
+      }
+      return { text: fallbackText, isLiveAI: false };
+    }
+
+    async function testSupabaseConnection() {
+      const url = document.getElementById('sb-url-input').value.trim().replace(/\/$/, '');
+      const anonKey = document.getElementById('sb-anon-input').value.trim();
+      const funcName = document.getElementById('sb-func-input').value.trim() || 'saturnspark-ai';
+      try {
+        localStorage.setItem(SB_CONFIG_STORAGE, JSON.stringify({ url, anonKey, funcName }));
+        updateApiLabel();
+      } catch (e) {}
+
+      const box = document.getElementById('sb-test-result');
+      box.classList.remove('hidden');
+      box.className = 'text-xs p-3 rounded-xl border bg-sky-50 border-sky-200 text-sky-800 font-medium leading-relaxed';
+      const targetUrl = `${url}/functions/v1/${encodeURIComponent(funcName)}`;
+      box.innerHTML = `⏳ 正在連線至：<br/><code class="text-[11px] break-all">${escapeHtml(targetUrl)}</code>`;
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (anonKey.startsWith('eyJ')) {
+          headers['apikey'] = anonKey;
+          headers['Authorization'] = `Bearer ${anonKey}`;
+        }
+
+        const res = await fetch(targetUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ prompt: '請用廣東話講一句「連線成功！」', systemInstruction: '簡短回覆' })
+        });
+        const rawText = await res.text();
+        if (!res.ok) {
+          box.className = 'text-xs p-3 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 font-medium leading-relaxed';
+          box.innerHTML = `❌ <strong>Edge Function 回傳錯誤 (${res.status})：</strong><br/>${escapeHtml(rawText)}<br/><span class="text-[11px] text-rose-600 mt-1 block">💡 提示：請到 Supabase → Edge Functions → <strong>${escapeHtml(funcName)}</strong> → Details，關閉「Enforce JWT Verification」並重新 Deploy！</span>`;
+          return;
+        }
+        const data = JSON.parse(rawText);
+        if (data.text) {
+          box.className = 'text-xs p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 font-medium leading-relaxed';
+          box.innerHTML = `✅ <strong>完美成功！真人 AI 回覆：</strong>「${escapeHtml(data.text)}」`;
+        } else {
+          box.className = 'text-xs p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-800 font-medium leading-relaxed';
+          box.innerHTML = `⚠️ <strong>已連上 Supabase，但 AI 模型無回傳文字：</strong><br/>${escapeHtml(rawText)}<br/><span class="text-[11px] block mt-1">💡 提示：請檢查 Supabase Secrets 嘅 OPENROUTER_API_KEY 是否正確，並確認模型為 openrouter/free。</span>`;
+        }
+      } catch (e) {
+        box.className = 'text-xs p-3 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 font-medium leading-relaxed';
+        box.innerHTML = `❌ <strong>無法連線 (${escapeHtml(e.message)})：</strong><br/>1. 確認 Supabase Edge Functions 已有部署名為 <strong>${escapeHtml(funcName)}</strong> 嘅 Function。<br/>2. 撳下方「📋 複製最新 Edge Function 代碼」覆蓋並按 Deploy（確保包含 CORS 標頭）。<br/>3. 喺 Details 關閉「Enforce JWT Verification」。`;
+      }
+    }
+
+    function copyEdgeFunctionTemplate(btn) {
+      const code = `import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const { prompt, systemInstruction } = await req.json();
+    const apiKey = Deno.env.get("OPENROUTER_API_KEY");
+
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": \`Bearer \${apiKey}\`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "openrouter/free",
+        messages: [
+          { role: "system", content: systemInstruction || "你係一個友善嘅香港辦公室 AI 助手。" },
+          { role: "user", content: prompt }
+        ],
+      }),
+    });
+
+    const data = await response.json();
+    const text = data?.choices?.[0]?.message?.content || "";
+
+    return new Response(JSON.stringify({ text, rawError: data?.error || null }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});`;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const orig = btn.textContent;
+      btn.textContent = '✅ 已複製代碼！去 Supabase 貼上並 Deploy';
+      setTimeout(() => { btn.textContent = orig; }, 3000);
+    }
+
+    async function saveCertificateToSupabase(record) {
+      const sb = getSupabaseConfig();
+      const statusEl = document.getElementById('cert-sync-status');
+      if (!sb.url || !sb.anonKey) {
+        if (statusEl) statusEl.innerHTML = '<span class="text-slate-400">💡 離線模式：證書已下載（未連接 Supabase 資料庫）</span>';
+        return;
+      }
+      if (statusEl) statusEl.innerHTML = '<span class="text-sky-600">⏳ 正在將畢業紀錄同步至 Supabase...</span>';
+      try {
+        const headers = {
+          'Content-Type': 'application/json',
+          'apikey': sb.anonKey,
+          'Prefer': 'return=minimal'
+        };
+        if (sb.anonKey.startsWith('eyJ')) headers['Authorization'] = `Bearer ${sb.anonKey}`;
+
+        const res = await fetch(`${sb.url}/rest/v1/certificates`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('Insert failed');
+        if (statusEl) statusEl.innerHTML = '<span class="text-emerald-600">✅ 已成功將學員畢業紀錄寫入 Supabase 資料庫！</span>';
+      } catch (e) {
+        if (statusEl) statusEl.innerHTML = '<span class="text-amber-600">⚠️ 證書圖片已下載（Supabase 資料表寫入未完成，請確認已建立 certificates 表）</span>';
+      }
+    }
+
+    // ==========================================
+    // 4. APPLICATION STATE & MASCOT RENDERER
+    // ==========================================
+    const savedState = (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+    })();
+
+    const state = {
+      completedLevels: Array.isArray(savedState.completedLevels) ? savedState.completedLevels : [],
+      activeLevelId: savedState.activeLevelId || 1,
+      certId: `STR-AI-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+      lv1MissionIdx: 0,
+      lv1Picks: { role: null, context: null, task: null, format: null },
+      lv1Casted: false,
+      lv2TaskIdx: 0,
+      lv2Prompts: LEVEL2_TASKS.map(t => t.defaultPrompt),
+      lv2Outputs: {},
+      lv2Loading: false,
+      lv3Subject: IMAGE_SUBJECTS[0],
+      lv3Style: IMAGE_STYLES[0],
+      lv3Lighting: IMAGE_LIGHTING[0],
+      lv3Ratio: IMAGE_RATIOS[0],
+      lv3RenderCount: 1,
+      lv3QuizChoice: null,
+      lv3RatioAnswers: {},
+      lv4Features: [],
+      lv4Todos: [
+        { id: 1, text: '回覆客戶報價單', urgent: false, done: true },
+        { id: 2, text: '準備週五部門簡報', urgent: true, done: false },
+        { id: 3, text: '訂購團隊下午茶', urgent: false, done: false }
+      ],
+      lv4AppIdea: '幫我整一個「Saturnspark 午餐抽籤決定器」，要有日式丼飯、雲吞麵、海南雞飯、沙律等選項，撳掣要有跳動動畫抽出今日午餐！',
+      lv4GeneratedHtml: '',
+      lv4Building: false
+    };
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completedLevels: state.completedLevels,
+          activeLevelId: state.activeLevelId
+        }));
+      } catch (e) {}
+    }
+
+    function triggerConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['bg-cyan-400', 'bg-amber-400', 'bg-pink-500', 'bg-emerald-400', 'bg-violet-500'];
+      container.innerHTML = Array.from({ length: 36 }).map((_, idx) => {
+        const left = `${(idx * 2.8) % 100}%`;
+        const delay = `${(idx % 6) * 0.12}s`;
+        const color = colors[idx % colors.length];
+        return `<div style="left:${left};animation-delay:${delay}" class="confetti-piece absolute -top-4 w-3 h-3 rounded-sm ${color}"></div>`;
+      }).join('');
+      container.classList.remove('hidden');
+      setTimeout(() => container.classList.add('hidden'), 2600);
+    }
+
+    function completeLevel(id) {
+      if (!state.completedLevels.includes(id)) {
+        state.completedLevels.push(id);
+        saveProgress();
+        triggerConfetti();
+        renderAll();
+      }
+    }
+
+    function unlockAllDemo() {
+      state.completedLevels = LEVELS.map(l => l.id);
+      saveProgress();
+      triggerConfetti();
+      renderAll();
+    }
+
+    function renderBotHTML(mood, message) {
+      const glowClass = mood === 'excited' ? 'bg-amber-300 animate-pulse' : mood === 'oops' ? 'bg-rose-300' : 'bg-sky-300';
+      const antennaFill = mood === 'oops' ? '#fb7185' : mood === 'excited' ? '#fbbf24' : '#38bdf8';
+      const eyesSvg = mood === 'excited'
+        ? `<path d="M40 56 L46 48 L52 56" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M68 56 L74 48 L80 56" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+           <path d="M48 67 Q60 77 72 67" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" />`
+        : `<circle cx="46" cy="54" r="5.5" fill="#38bdf8" />
+           <circle cx="74" cy="54" r="5.5" fill="#38bdf8" />
+           <circle cx="48" cy="52" r="2" fill="#ffffff" />
+           <circle cx="76" cy="52" r="2" fill="#ffffff" />
+           <path d="M50 66 Q60 74 70 66" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />`;
+
+      return `
+        <div class="flex items-center gap-4">
+          <div class="relative flex-shrink-0 w-20 h-20 select-none">
+            <div class="absolute inset-0 rounded-full blur-md opacity-75 ${glowClass}"></div>
+            <svg viewBox="0 0 120 120" class="relative w-full h-full drop-shadow-md bot-float">
+              <line x1="60" y1="12" x2="60" y2="28" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+              <circle cx="60" cy="10" r="6.5" fill="${antennaFill}" />
+              <rect x="11" y="48" width="11" height="24" rx="5.5" fill="#f472b6" />
+              <rect x="98" y="48" width="11" height="24" rx="5.5" fill="#f472b6" />
+              <rect x="20" y="26" width="80" height="68" rx="24" fill="#ffffff" stroke="#38bdf8" stroke-width="4.5" />
+              <rect x="30" y="38" width="60" height="42" rx="14" fill="#1e293b" />
+              <ellipse cx="38" cy="65" rx="5" ry="3" fill="#fb7185" fill-opacity="0.65" />
+              <ellipse cx="82" cy="65" rx="5" ry="3" fill="#fb7185" fill-opacity="0.65" />
+              ${eyesSvg}
+              <rect x="31" y="98" width="58" height="15" rx="7.5" fill="#0ea5e9" />
+              <text x="60" y="108" text-anchor="middle" fill="#ffffff" font-size="6.5" font-weight="bold" font-family="sans-serif">SATURNSPARK</text>
+            </svg>
+          </div>
+          <div class="relative bg-gradient-to-r from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-3xl px-5 py-3.5 text-sm sm:text-base text-slate-700 shadow-sm flex-1">
+            <div class="text-xs font-extrabold text-sky-600 mb-0.5">🤖 Saturnspark 領航員小智</div>
+            <p class="leading-relaxed font-medium">${message}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Supabase Settings Modal Handlers
+    function openApiModal() {
+      const sb = getSupabaseConfig();
+      document.getElementById('sb-url-input').value = sb.url;
+      document.getElementById('sb-anon-input').value = sb.anonKey;
+      document.getElementById('sb-func-input').value = sb.funcName;
+      const m = document.getElementById('api-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeApiModal() {
+      const m = document.getElementById('api-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveApiKey() {
+      const url = document.getElementById('sb-url-input').value.trim();
+      const anonKey = document.getElementById('sb-anon-input').value.trim();
+      const funcName = document.getElementById('sb-func-input').value.trim() || 'super-responder';
+      localStorage.setItem(SB_CONFIG_STORAGE, JSON.stringify({ url, anonKey, funcName }));
+      updateApiLabel();
+      closeApiModal();
+    }
+    function clearApiKey() {
+      localStorage.removeItem(SB_CONFIG_STORAGE);
+      document.getElementById('sb-url-input').value = '';
+      document.getElementById('sb-anon-input').value = '';
+      updateApiLabel();
+      closeApiModal();
+    }
+    function updateApiLabel() {
+      const sb = getSupabaseConfig();
+      const connected = Boolean(sb.url && sb.anonKey);
+      document.getElementById('api-status-label').textContent = connected ? '⚡ Supabase 已連線' : '離線模擬模式';
+    }
+
+    function resetProgress() {
+      state.completedLevels = [];
+      state.activeLevelId = 1;
+      state.lv1MissionIdx = 0;
+      state.lv1Picks = { role: null, context: null, task: null, format: null };
+      state.lv1Casted = false;
+      state.lv2Outputs = {};
+      state.lv3RenderCount = 1;
+      state.lv3QuizChoice = null;
+      state.lv3RatioAnswers = {};
+      state.lv4GeneratedHtml = '';
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+    }
+
+    function setActiveLevel(id) {
+      state.activeLevelId = id;
+      saveProgress();
+      renderAll();
+    }
+
+    // ==========================================
+    // 5. LEVEL RENDERERS
+    // ==========================================
+    function renderLevel1() {
+      const mission = LEVEL1_MISSIONS[state.lv1MissionIdx];
+      const picks = state.lv1Picks;
+      const power = (picks.role?.score || 0) + (picks.context?.score || 0) + (picks.task?.score || 0) + (picks.format?.score || 0);
+      const allPicked = picks.role && picks.context && picks.task && picks.format;
+      const isOptimal = power === 100;
+
+      const cats = [
+        { key: 'role', title: '1. 角色 (Role)', color: 'border-sky-200 bg-sky-50/70 text-sky-700', options: mission.blocks.role },
+        { key: 'context', title: '2. 背景 (Context)', color: 'border-violet-200 bg-violet-50/70 text-violet-700', options: mission.blocks.context },
+        { key: 'task', title: '3. 任務 (Task)', color: 'border-emerald-200 bg-emerald-50/70 text-emerald-700', options: mission.blocks.task },
+        { key: 'format', title: '4. 格式 (Format)', color: 'border-amber-200 bg-amber-50/70 text-amber-700', options: mission.blocks.format }
+      ];
+
+      let resultHTML = '';
+      if (state.lv1Casted) {
+        if (isOptimal) {
+          const nextBtn = state.lv1MissionIdx + 1 < LEVEL1_MISSIONS.length
+            ? `<div class="flex justify-end pt-2"><button onclick="lv1NextMission()" class="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold shadow cursor-pointer">挑戰下一個救火任務 →</button></div>`
+            : `<div class="text-center text-emerald-700 font-extrabold pt-2">🎉 恭喜你完成所有詠唱訓練，成功解鎖「黃金咒語詠唱者」徽章！</div>`;
+
+          resultHTML = `
+            <div class="rounded-3xl p-5 border-2 bg-emerald-50 border-emerald-300 space-y-3 animate-fade-in">
+              <div class="text-emerald-700 font-extrabold">✨ 100% 完美詠唱！睇下 AI 生成嘅高質成果：</div>
+              <pre class="bg-white p-4 rounded-2xl text-xs sm:text-sm text-slate-800 whitespace-pre-wrap font-sans border border-emerald-200 leading-relaxed shadow-sm">${escapeHtml(mission.goodOutput)}</pre>
+              ${nextBtn}
+            </div>`;
+        } else {
+          resultHTML = `
+            <div class="rounded-3xl p-5 border-2 bg-amber-50 border-amber-300 text-amber-800 text-sm font-bold animate-fade-in">
+              ⚠️ 咒語威力只有 ${power}%！有啲積木好似唔太適合專業場合（例如「收數佬」或者「七言絕詩」），試下換返啱嘅積木再詠唱！
+            </div>`;
+        }
+      }
+
+      return `
+        <div class="space-y-6">
+          ${renderBotHTML(state.lv1Casted && isOptimal ? 'excited' : 'happy', '歡迎嚟到第一關！新手用 AI 最常犯嘅錯就係打得太短，好似對住神燈講「我要錢」。揀齊下面 4 塊黃金積木，幫同事拯救廢話指令！')}
+          <div class="flex items-center justify-between bg-violet-50/80 p-4 rounded-2xl border-2 border-violet-200">
+            <div>
+              <span class="text-xs font-extrabold text-violet-600">救火任務 ${state.lv1MissionIdx + 1} / ${LEVEL1_MISSIONS.length}</span>
+              <h3 class="text-base sm:text-lg font-black text-slate-800 mt-0.5">${mission.scenario}</h3>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-500">咒語威力值</div>
+              <div class="text-xl font-black ${isOptimal ? 'text-emerald-600' : 'text-amber-500'}">${power}%</div>
+            </div>
+          </div>
+
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-xl bg-rose-500 text-white text-xs font-bold shrink-0">❌ 原本廢話指令</span>
+            <span class="text-rose-700 text-sm font-bold">${mission.badPrompt}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${cats.map(cat => `
+              <div class="border-2 ${cat.color} rounded-3xl p-4 space-y-2.5 shadow-sm">
+                <div class="text-xs font-extrabold uppercase tracking-wider">${cat.title}</div>
+                <div class="space-y-2">
+                  ${cat.options.map(opt => {
+                    const active = picks[cat.key]?.id === opt.id;
+                    return `<button onclick="lv1Pick('${cat.key}', '${opt.id}')" class="w-full text-left p-3 rounded-2xl text-sm transition border-2 cursor-pointer ${active ? 'bg-violet-600 border-violet-600 text-white font-bold shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:border-violet-300'}">${active ? '✨ ' : '⬜ '} ${opt.label}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-500">🔮 即時組合咒語預覽：</span>
+              <div class="w-32 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full transition-all duration-500 ${isOptimal ? 'bg-emerald-500' : 'bg-amber-400'}" style="width:${power}%"></div>
+              </div>
+            </div>
+            <p class="text-sm text-indigo-900 font-semibold leading-relaxed min-h-[2.5rem]">
+              ${allPicked ? `「${picks.role.label}。${picks.context.label}。請幫我${picks.task.label}，要求${picks.format.label}。」` : '（請喺上面 4 個方格各揀一塊積木，組合你嘅完整 Prompt...）'}
+            </p>
+            <div class="flex justify-end">
+              <button ${!allPicked ? 'disabled' : ''} onclick="lv1Cast()" class="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold transition ${allPicked ? 'bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white shadow-lg shadow-violet-200 cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                🪄 發動 Prompt 詠唱！
+              </button>
+            </div>
+          </div>
+          ${resultHTML}
+        </div>
+      `;
+    }
+
+    function lv1Pick(catKey, optId) {
+      const mission = LEVEL1_MISSIONS[state.lv1MissionIdx];
+      state.lv1Picks[catKey] = mission.blocks[catKey].find(o => o.id === optId);
+      state.lv1Casted = false;
+      renderStageBody();
+    }
+
+    function lv1Cast() {
+      state.lv1Casted = true;
+      const p = state.lv1Picks;
+      const power = (p.role?.score || 0) + (p.context?.score || 0) + (p.task?.score || 0) + (p.format?.score || 0);
+      if (power === 100 && state.lv1MissionIdx === LEVEL1_MISSIONS.length - 1) {
+        completeLevel(1);
+      }
+      renderStageBody();
+    }
+
+    function lv1NextMission() {
+      state.lv1MissionIdx++;
+      state.lv1Picks = { role: null, context: null, task: null, format: null };
+      state.lv1Casted = false;
+      renderStageBody();
+    }
+
+    function renderLevel2() {
+      const task = LEVEL2_TASKS[state.lv2TaskIdx];
+      const completedCount = Object.keys(state.lv2Outputs).length;
+      const out = state.lv2Outputs[task.id];
+
+      return `
+        <div class="space-y-6">
+          ${renderBotHTML(completedCount === LEVEL2_TASKS.length ? 'excited' : 'happy', '嚟到第二關實戰演練！下面有 4 個 Saturnspark 同事每日都會遇到嘅辦公場景（包埋寫下午茶通告）。你可以直接試用預設咒語，或者自己改寫再撳「交畀 AI 處理」！')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${LEVEL2_TASKS.map((t, idx) => {
+              const done = Boolean(state.lv2Outputs[t.id]);
+              const active = idx === state.lv2TaskIdx;
+              return `
+                <button onclick="lv2SelectTask(${idx})" class="p-3.5 rounded-2xl border-2 text-left transition cursor-pointer ${active ? 'bg-emerald-50 border-emerald-400 text-slate-900 shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-300'}">
+                  <div class="flex items-center justify-between text-xs font-bold mb-1">
+                    <span class="text-emerald-600">${t.badge}</span>
+                    ${done ? '<span class="text-emerald-600">✅ 完成</span>' : '<span class="text-slate-400">待完成</span>'}
+                  </div>
+                  <div class="text-sm font-extrabold truncate">${t.title}</div>
+                </button>`;
+            }).join('')}
+          </div>
+
+          <div class="bg-emerald-50/50 border-2 border-emerald-200 rounded-3xl p-5 space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-1.5 shadow-sm">
+              <div class="text-xs font-extrabold text-amber-600">📌 原始辦公素材：</div>
+              <p class="text-sm text-slate-700 font-medium">${task.rawInput}</p>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-extrabold text-sky-700">✍️ 你嘅 AI 指令（可自由修改測試）：</label>
+                <button onclick="lv2ResetPrompt()" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">重設示範指令</button>
+              </div>
+              <textarea id="lv2-prompt-box" oninput="state.lv2Prompts[state.lv2TaskIdx] = this.value" rows="4" class="w-full bg-white border-2 border-slate-200 focus:border-emerald-400 rounded-2xl p-3.5 text-sm text-slate-800 outline-none leading-relaxed shadow-inner">${escapeHtml(state.lv2Prompts[state.lv2TaskIdx])}</textarea>
+              <p class="text-xs text-slate-500 font-medium">💡 貼士：${task.hint}</p>
+            </div>
+            <div class="flex justify-end">
+              <button ${state.lv2Loading ? 'disabled' : ''} onclick="lv2RunPrompt()" class="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-bold shadow-lg shadow-emerald-200 transition cursor-pointer disabled:opacity-50">
+                ${state.lv2Loading ? '⏳ AI 思考生成中...' : '⚡ 交畀 AI 處理！'}
+              </button>
+            </div>
+            ${out ? `
+              <div class="bg-white border-2 border-emerald-400 rounded-2xl p-4 space-y-2 shadow-md animate-fade-in">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-extrabold text-emerald-600">✨ AI 生成結果：</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">${out.isLiveAI ? '⚡ 即時雲端 AI 生成' : '✨ 模擬實驗室輸出'}</span>
+                </div>
+                <div class="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed pt-1">${escapeHtml(out.text)}</div>
+              </div>` : ''}
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-100 px-4 py-3 rounded-2xl border border-slate-200 text-sm">
+            <span class="text-slate-600 font-medium">已完成辦公任務：<strong class="text-emerald-600">${completedCount} / ${LEVEL2_TASKS.length}</strong></span>
+            ${completedCount === LEVEL2_TASKS.length ? '<span class="text-emerald-600 font-extrabold">🎉 全部任務過關！已解鎖「辦公自動化達人」徽章！</span>' : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function lv2SelectTask(idx) {
+      state.lv2TaskIdx = idx;
+      renderStageBody();
+    }
+    function lv2ResetPrompt() {
+      state.lv2Prompts[state.lv2TaskIdx] = LEVEL2_TASKS[state.lv2TaskIdx].defaultPrompt;
+      renderStageBody();
+    }
+    async function lv2RunPrompt() {
+      state.lv2Loading = true;
+      renderStageBody();
+      const task = LEVEL2_TASKS[state.lv2TaskIdx];
+      const sys = '你係 Saturnspark 公司嘅日常辦公 AI 助手。請用自然、專業、親切嘅香港廣東話或繁體中文直接回應使用者嘅辦公任務，格式清晰易讀。';
+      const res = await callGeminiWithFallback(state.lv2Prompts[state.lv2TaskIdx], sys, task.fallbackResponse);
+      state.lv2Outputs[task.id] = res;
+      state.lv2Loading = false;
+      if (Object.keys(state.lv2Outputs).length === LEVEL2_TASKS.length) {
+        completeLevel(2);
+      }
+      renderStageBody();
+    }
+
+    function renderLevel3() {
+      const subj = state.lv3Subject;
+      const sty = state.lv3Style;
+      const lgt = state.lv3Lighting;
+      const rat = state.lv3Ratio;
+
+      const isQuizSolved = state.lv3QuizChoice?.isBest === true;
+      const hasGenerated = state.lv3RenderCount >= 2;
+      const isRatioTaskDone = IMAGE_COMPOSITION_CHALLENGE.every(item => state.lv3RatioAnswers[item.id] === item.answer);
+
+      const isCyber = sty.id === 'cyberpunk';
+      const bgGrad = isCyber
+        ? 'from-slate-950 via-indigo-950 to-fuchsia-950'
+        : lgt.id === 'golden'
+        ? 'from-amber-200 via-orange-200 to-rose-200'
+        : lgt.id === 'neon'
+        ? 'from-indigo-900 via-purple-900 to-cyan-900'
+        : 'from-sky-100 via-teal-100 to-amber-100';
+
+      let svgArtwork = '';
+      if (subj.id === 'welcome') {
+        svgArtwork = `
+          <ellipse cx="200" cy="205" rx="145" ry="34" fill="${isCyber ? '#1e1b4b' : '#ffffff'}" fill-opacity="0.9" />
+          <circle cx="130" cy="145" r="26" fill="#fb7185" /><circle cx="130" cy="115" r="16" fill="#fed7aa" />
+          <circle cx="200" cy="135" r="30" fill="#38bdf8" /><rect x="182" y="95" width="36" height="28" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="3" />
+          <circle cx="193" cy="109" r="3.5" fill="#22d3ee" /><circle cx="207" cy="109" r="3.5" fill="#22d3ee" />
+          <circle cx="270" cy="145" r="26" fill="#34d399" /><circle cx="270" cy="115" r="16" fill="#fde68a" />
+          <circle cx="165" cy="195" r="12" fill="#fbbf24" /><circle cx="235" cy="195" r="12" fill="#f43f5e" />`;
+      } else if (subj.id === 'launch') {
+        svgArtwork = `
+          <rect x="115" y="175" width="170" height="14" rx="7" fill="#94a3b8" />
+          <rect x="135" y="115" width="130" height="62" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+          <g transform="translate(200, 110) rotate(-18)">
+            <path d="M0,-55 C20,-25 20,15 0,35 C-20,15 -20,-25 0,-55 Z" fill="#3b82f6" />
+            <circle cx="0" cy="-12" r="9" fill="#ffffff" />
+            <path d="M-15,20 L-28,38 L-8,30 Z" fill="#f43f5e" /><path d="M15,20 L28,38 L8,30 Z" fill="#f43f5e" />
+            <polygon points="-8,35 0,62 8,35" fill="#fbbf24" />
+          </g>`;
+      } else {
+        svgArtwork = `
+          <circle cx="200" cy="115" r="42" fill="#fbbf24" fill-opacity="0.25" />
+          <path d="M178,112 C178,94 222,94 222,112 C222,126 210,132 210,142 L190,142 C190,132 178,126 178,112 Z" fill="#fbbf24" />
+          <rect x="191" y="145" width="18" height="10" rx="3" fill="#475569" />
+          <rect x="75" y="85" width="68" height="46" rx="10" fill="#ffffff" fill-opacity="0.9" />
+          <rect x="258" y="95" width="68" height="46" rx="10" fill="#ffffff" fill-opacity="0.9" />`;
+      }
+
+      const zhPrompt = `【主體】${subj.label}（${subj.shortDesc}）；【風格】${sty.label}；【光影色調】${lgt.label}；【構圖比例】${rat.label}。`;
+      const enPrompt = `${subj.en}, ${sty.en}, ${lgt.en}, ${rat.en}`;
+
+      return `
+        <div class="space-y-6">
+          ${renderBotHTML(isQuizSolved && hasGenerated && isRatioTaskDone ? 'excited' : 'happy', '歡迎嚟到第三關！平時做簡報、出 IG Post 或者整活動海報唔使再周圍搵圖啦！完成下面 3 個視覺魔法小任務，你都可以變身設計高手！')}
+
+          <!-- Task 1 -->
+          <div class="bg-sky-50/70 border-2 border-sky-200 rounded-3xl p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-black text-slate-800">🖼️ 任務 1：互動視覺咒語工作台（調校參數並撳「生成預覽圖」）</h3>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${hasGenerated ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${hasGenerated ? '✅ 任務 1 完成' : '請自由配搭並生成至少 1 次預覽圖'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div class="lg:col-span-7 space-y-4">
+                <div>
+                  <label class="text-xs font-extrabold text-sky-700 block mb-1.5">✨ 1. 主體 (Subject)：畫面主角係乜？</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${IMAGE_SUBJECTS.map(item => `<button onclick="lv3Set('lv3Subject','${item.id}')" class="p-2.5 rounded-2xl border-2 text-left text-xs transition cursor-pointer ${subj.id === item.id ? 'bg-sky-500 border-sky-500 text-white font-bold shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-sky-300'}">${item.label}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-extrabold text-violet-700 block mb-1.5">🎨 2. 藝術風格 (Style)：決定畫面質感</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${IMAGE_STYLES.map(item => `<button onclick="lv3Set('lv3Style','${item.id}')" class="p-2.5 rounded-2xl border-2 text-left text-xs transition cursor-pointer ${sty.id === item.id ? 'bg-violet-500 border-violet-500 text-white font-bold shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-violet-300'}">${item.label}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-extrabold text-amber-700 block mb-1.5">☀️ 3. 光影與色調 (Lighting & Color)：營造氛圍</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${IMAGE_LIGHTING.map(item => `<button onclick="lv3Set('lv3Lighting','${item.id}')" class="p-2.5 rounded-2xl border-2 text-left text-xs transition cursor-pointer ${lgt.id === item.id ? 'bg-amber-400 border-amber-400 text-slate-900 font-bold shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-amber-300'}">${item.label}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-extrabold text-emerald-700 block mb-1.5">📐 4. 構圖與比例 (Composition & Ratio)</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${IMAGE_RATIOS.map(item => `<button onclick="lv3Set('lv3Ratio','${item.id}')" class="p-2.5 rounded-2xl border-2 text-left text-xs transition cursor-pointer ${rat.id === item.id ? 'bg-emerald-500 border-emerald-500 text-white font-bold shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-300'}">${item.label}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="bg-white border-2 border-sky-200 rounded-2xl p-3.5 space-y-2 shadow-sm">
+                  <div class="text-[11px] font-extrabold text-sky-600">🔮 自動合成專業繪圖咒語（支援中文及英文繪圖引擎）：</div>
+                  <p class="text-xs text-slate-800 font-semibold leading-relaxed">${zhPrompt}</p>
+                  <p class="text-[11px] font-mono text-slate-500 bg-slate-50 p-2 rounded-xl border border-slate-200">${enPrompt}</p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 flex flex-col items-center gap-4 bg-white p-4 rounded-3xl border-2 border-sky-200 shadow-sm">
+                <div class="relative w-full ${rat.aspectClass} rounded-2xl overflow-hidden border-2 ${isCyber ? 'border-cyan-400' : 'border-slate-500'} bg-gradient-to-br ${bgGrad} transition-all duration-500 flex flex-col justify-between p-4 select-none animate-fade-in">
+                  <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">${svgArtwork}</svg>
+                  <div class="relative z-10 flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 text-cyan-300 text-[11px] font-bold">${sty.badge}</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 text-amber-300 text-[11px] font-bold">${rat.id}</span>
+                  </div>
+                  <div class="relative z-10 bg-slate-950/70 rounded-xl px-3.5 py-2 flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-black text-white">${subj.label}</div>
+                      <div class="text-[11px] text-slate-300">${lgt.label}</div>
+                    </div>
+                    <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">AI 視覺渲染預覽</span>
+                  </div>
+                </div>
+                <button onclick="lv3Generate()" class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-500 hover:to-indigo-600 text-white font-bold shadow-lg shadow-sky-200 transition cursor-pointer">
+                  🪄 套用咒語並生成預覽圖！
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task 2 -->
+          <div class="bg-violet-50/70 border-2 border-violet-200 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-violet-600">🎯 任務 2：繪圖咒語急診室</span>
+                <h4 class="text-base sm:text-lg font-black text-slate-800 mt-0.5">同事寫咗句「畫一幅開會圖」但畫出嚟好核突，邊條改寫咒語最專業？</h4>
+              </div>
+              ${isQuizSolved ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">✅ 任務 2 完成！</span>' : ''}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${IMAGE_RESCUE_QUIZ.map(opt => {
+                const selected = state.lv3QuizChoice?.id === opt.id;
+                const cls = selected ? (opt.isBest ? 'bg-emerald-50 border-emerald-400 shadow-md' : 'bg-rose-50 border-rose-400') : 'bg-white border-slate-200 hover:border-violet-300';
+                return `<button onclick="lv3PickQuiz('${opt.id}')" class="p-4 rounded-2xl border-2 text-left transition cursor-pointer flex flex-col justify-between gap-3 ${cls}">
+                  <div class="text-xs font-extrabold text-violet-600">${opt.title}</div>
+                  <p class="text-xs leading-relaxed text-slate-700 font-medium">${opt.prompt}</p>
+                </button>`;
+              }).join('')}
+            </div>
+            ${state.lv3QuizChoice ? `<div class="p-4 rounded-2xl border-2 text-sm ${state.lv3QuizChoice.isBest ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-300 text-amber-800'}"><strong>咒語評分 ${state.lv3QuizChoice.score} 分：</strong>${state.lv3QuizChoice.feedback}</div>` : ''}
+          </div>
+
+          <!-- Task 3 -->
+          <div class="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-amber-600">📐 任務 3：職場畫布比例配對賽</span>
+                <h4 class="text-base sm:text-lg font-black text-slate-800 mt-0.5">幫下面兩個日常設計場景揀選最啱用嘅 AI 畫布比例（Aspect Ratio）！</h4>
+              </div>
+              ${isRatioTaskDone ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">✅ 任務 3 完成！</span>' : ''}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${IMAGE_COMPOSITION_CHALLENGE.map(item => {
+                const picked = state.lv3RatioAnswers[item.id];
+                const isCorrect = picked === item.answer;
+                return `
+                  <div class="bg-white border-2 border-amber-200 rounded-2xl p-4 space-y-3 shadow-sm">
+                    <div class="text-sm font-extrabold text-slate-800">🖼️ 場景：${item.scenario}</div>
+                    <div class="flex flex-wrap gap-2">
+                      ${item.options.map(opt => {
+                        const btnCls = picked === opt ? (opt === item.answer ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-rose-500 border-rose-500 text-white') : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-amber-400';
+                        return `<button onclick="lv3PickRatio('${item.id}', '${opt}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition cursor-pointer ${btnCls}">${opt}</button>`;
+                      }).join('')}
+                    </div>
+                    ${picked ? `<p class="text-xs font-bold ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? '✨ 答啱啦！' + item.tip : '😅 唔係呢個比例喎，再試下揀另一個！'}</p>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          ${isQuizSolved && hasGenerated && isRatioTaskDone ? '<div class="bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-4 text-center text-emerald-700 font-extrabold text-sm shadow-sm">🎉 恭喜你完成全部 3 個視覺魔法任務，成功解鎖「視覺魔法設計師」徽章！</div>' : ''}
+        </div>
+      `;
+    }
+
+    function lv3CheckComplete() {
+      const ok = state.lv3RenderCount >= 2 && state.lv3QuizChoice?.isBest && IMAGE_COMPOSITION_CHALLENGE.every(i => state.lv3RatioAnswers[i.id] === i.answer);
+      if (ok) completeLevel(3);
+    }
+    function lv3Set(key, id) {
+      const map = { lv3Subject: IMAGE_SUBJECTS, lv3Style: IMAGE_STYLES, lv3Lighting: IMAGE_LIGHTING, lv3Ratio: IMAGE_RATIOS };
+      state[key] = map[key].find(x => x.id === id);
+      renderStageBody();
+    }
+    function lv3Generate() {
+      state.lv3RenderCount++;
+      lv3CheckComplete();
+      renderStageBody();
+    }
+    function lv3PickQuiz(id) {
+      state.lv3QuizChoice = IMAGE_RESCUE_QUIZ.find(q => q.id === id);
+      lv3CheckComplete();
+      renderStageBody();
+    }
+    function lv3PickRatio(taskId, ans) {
+      state.lv3RatioAnswers[taskId] = ans;
+      lv3CheckComplete();
+      renderStageBody();
+    }
+
+    function renderLevel4() {
+      const hasTheme = state.lv4Features.includes('theme');
+      const hasPriority = state.lv4Features.includes('priority');
+      const hasCelebrate = state.lv4Features.includes('celebrate');
+      const doneCount = state.lv4Todos.filter(t => t.done).length;
+      const percent = state.lv4Todos.length ? Math.round((doneCount / state.lv4Todos.length) * 100) : 0;
+
+      const codeSnippet = `// 🤖 AI 根據你嘅廣東話指令自動生成嘅程式碼：
+function SaturnsparkMiniTaskApp() {
+  const theme = "${hasTheme ? 'cyber-dark-neon' : 'clean-light'}";
+  const enableUrgentTag = ${hasPriority};
+  const showProgressTracker = ${hasCelebrate};
+
+  return (
+    <AppContainer theme={theme}>
+      <Header title="Saturnspark 每日任務板" />
+      ${hasCelebrate ? `<ProgressBar value={${percent}} encouragement="繼續加油！" />` : ''}
+      <TaskList allowPriorityToggle={enableUrgentTag} />
+    </AppContainer>
+  );
+}`;
+
+      const presets = [
+        { label: '🍜 團隊午餐抽籤決定器', prompt: '幫我整一個「Saturnspark 午餐抽籤決定器」，要有日式丼飯、雲吞麵、海南雞飯、沙律、漢堡等選項，撳掣要有跳動動畫抽出今日午餐，介面要靚仔有現代感！' },
+        { label: '⏱️ 25 分鐘專注番茄鐘', prompt: '幫我整一個「Saturnspark 專注工作番茄鐘」，預設 25 分鐘倒數計時，有開始、暫停、重設掣，仲有一句鼓勵打氣字句，深色科技感設計！' },
+        { label: '💰 團隊下午茶夾錢計算機', prompt: '幫我整一個「Saturnspark 下午茶夾錢計算機」，可以輸入總金額、人數、同埋有冇外賣運費，自動計出每人要夾幾多錢，撳掣一鍵複製收款訊息！' }
+      ];
+
+      return `
+        <div class="space-y-8">
+          ${renderBotHTML(state.lv4GeneratedHtml ? 'excited' : 'happy', '終極 BOSS 關卡！你唔需要背任何程式碼，先喺上面試玩用廣東話幫網頁加功能（Vibe Coding），再喺下面親手叫 AI 寫出你人生第一個可運行嘅工作小程式！')}
+
+          <!-- Part 1 -->
+          <div class="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-black text-slate-800">💻 第一步：Vibe Coding 無痛改網頁體驗</h3>
+              <span class="text-xs font-extrabold text-amber-700">點擊下面廣東話指令，即時睇程式碼同畫面變化 👇</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${VIBE_FEATURES.map(feat => {
+                const active = state.lv4Features.includes(feat.id);
+                return `<button onclick="lv4ToggleFeature('${feat.id}')" class="p-3.5 rounded-2xl border-2 text-left transition cursor-pointer flex flex-col justify-between gap-2 ${active ? 'bg-amber-100 border-amber-400 text-slate-900 shadow-md' : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300'}">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-700">${feat.label}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${active ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'}">${active ? '已套用 ✨' : '點擊注入'}</span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed font-medium">${feat.prompt}</p>
+                </button>`;
+              }).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                  <span class="text-xs font-bold text-slate-400">⌨️ AI 自動撰寫嘅程式碼 (無需人手打字)</span>
+                  <span class="text-xs text-emerald-400 font-mono">Live Sync ●</span>
+                </div>
+                <pre class="text-xs font-mono text-cyan-300 overflow-x-auto leading-relaxed flex-1">${escapeHtml(codeSnippet)}</pre>
+              </div>
+
+              <div class="rounded-2xl p-5 border-2 transition-all duration-500 ${hasTheme ? 'bg-slate-900 border-cyan-400 shadow-[0_0_25px_rgba(34,211,238,0.25)] text-white' : 'bg-white border-slate-300 text-slate-800 shadow-lg'}">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded ${hasTheme ? 'bg-cyan-500/20 text-cyan-300' : 'bg-blue-100 text-blue-700'}">即時互動預覽視窗</span>
+                    <h4 class="text-lg font-extrabold mt-1">Saturnspark 每日任務板</h4>
+                  </div>
+                  <span class="text-2xl">🚀</span>
+                </div>
+
+                ${hasCelebrate ? `
+                  <div class="mb-4 p-3 rounded-xl border ${hasTheme ? 'bg-slate-800 border-cyan-500/40' : 'bg-emerald-50 border-emerald-200'}">
+                    <div class="flex justify-between text-xs font-bold mb-1.5">
+                      <span>今日完成進度：${percent}%</span>
+                      <span>${percent === 100 ? '🎉 全部搞掂！準時收工！' : '💪 繼續保持節奏！'}</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-300/30 rounded-full overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500" style="width:${percent}%"></div>
+                    </div>
+                  </div>` : ''}
+
+                <form onsubmit="lv4AddTodo(event)" class="flex gap-2 mb-3">
+                  <input id="lv4-todo-input" type="text" placeholder="輸入新任務試玩..." class="flex-1 px-3 py-2 rounded-xl text-sm border outline-none ${hasTheme ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400' : 'bg-slate-100 border-slate-300 text-slate-900'}" />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold cursor-pointer">新增</button>
+                </form>
+
+                <div class="space-y-2">
+                  ${state.lv4Todos.map(item => {
+                    const rowCls = item.urgent && hasPriority
+                      ? (hasTheme ? 'bg-rose-950/60 border-rose-500' : 'bg-rose-50 border-rose-400')
+                      : (hasTheme ? 'bg-slate-800/80 border-slate-700' : 'bg-slate-50 border-slate-200');
+                    return `
+                      <div class="flex items-center justify-between p-2.5 rounded-xl border transition ${rowCls}">
+                        <button onclick="lv4ToggleTodo(${item.id})" class="flex items-center gap-2.5 text-left flex-1 cursor-pointer">
+                          <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border ${item.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400'}">${item.done ? '✓' : ''}</span>
+                          <span class="text-sm ${item.done ? 'line-through opacity-60' : 'font-medium'}">${escapeHtml(item.text)}</span>
+                        </button>
+                        ${hasPriority ? `<button onclick="lv4ToggleUrgent(${item.id})" class="px-2 py-1 rounded-lg text-xs font-bold cursor-pointer ${item.urgent ? 'bg-rose-500 text-white' : (hasTheme ? 'bg-slate-700 text-slate-300' : 'bg-slate-200 text-slate-600')}">${item.urgent ? '🔥 緊急' : '普通'}</button>` : ''}
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Part 2: Capstone App Generator -->
+          <div class="bg-rose-50/70 border-2 border-rose-200 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-black text-slate-800">🚀 第二步：終極實戰，親手生成你嘅專屬小程式！</h3>
+              <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">完成即解鎖畢業證書 🎓</span>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-slate-600">💡 點擊快速套用靈感，或者喺下面自由發揮：</div>
+              <div class="flex flex-wrap gap-2">
+                ${presets.map((p, idx) => `<button onclick="lv4UsePreset(${idx})" class="px-3.5 py-2 rounded-2xl bg-white hover:bg-rose-50 border-2 border-rose-200 text-xs sm:text-sm text-slate-700 font-bold transition cursor-pointer shadow-sm">${p.label}</button>`).join('')}
+              </div>
+            </div>
+            <textarea oninput="state.lv4AppIdea = this.value" rows="3" class="w-full bg-white border-2 border-rose-200 focus:border-rose-400 rounded-2xl p-3.5 text-sm text-slate-800 outline-none leading-relaxed shadow-inner">${escapeHtml(state.lv4AppIdea)}</textarea>
+            <div class="flex justify-end">
+              <button ${state.lv4Building ? 'disabled' : ''} onclick="lv4BuildApp()" class="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white font-bold shadow-lg shadow-rose-200 transition cursor-pointer disabled:opacity-50">
+                ${state.lv4Building ? '⏳ AI 正在為你編寫程式...' : '🚀 一鍵生成並運行我嘅程式！'}
+              </button>
+            </div>
+
+            ${state.lv4GeneratedHtml ? `
+              <div class="space-y-4 pt-2 animate-fade-in">
+                <div class="bg-emerald-50 border-2 border-emerald-300 px-4 py-3 rounded-2xl text-sm font-extrabold text-emerald-700">
+                  ✅ 程式生成成功！快啲喺下面試玩你親手打造嘅作品：
+                </div>
+                <div class="rounded-3xl overflow-hidden border-2 border-sky-300 shadow-xl bg-slate-900">
+                  <div class="bg-sky-100 px-4 py-2.5 flex items-center gap-2 border-b border-sky-200">
+                    <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                    <span class="text-xs text-slate-600 ml-2 font-mono font-bold">my-first-saturnspark-app.html</span>
+                  </div>
+                  <iframe id="capstone-iframe" title="Generated User App" sandbox="allow-scripts" class="w-full h-[380px] bg-slate-900 border-0"></iframe>
+                </div>
+                <div class="bg-gradient-to-r from-amber-100 via-pink-100 to-sky-100 border-2 border-amber-300 rounded-3xl p-6 text-center space-y-4 shadow-md">
+                  <h3 class="text-xl sm:text-2xl font-black text-slate-800">🎓 恭喜你完成全部 3 小時 Saturnspark AI 訓練營！</h3>
+                  <p class="text-slate-700 text-sm font-medium">你已經掌握 Prompt 詠唱、日常辦公自動化、AI 視覺設計及 Vibe Coding 開發技能！即刻領取你嘅專屬畢業證書！</p>
+                  <button onclick="openCertModal()" class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-base shadow-xl shadow-amber-200 transition cursor-pointer">
+                    🏆 立即領取 Saturnspark 畢業證書！
+                  </button>
+                </div>
+              </div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function lv4ToggleFeature(id) {
+      const idx = state.lv4Features.indexOf(id);
+      if (idx >= 0) state.lv4Features.splice(idx, 1);
+      else state.lv4Features.push(id);
+      renderStageBody();
+    }
+    function lv4AddTodo(e) {
+      e.preventDefault();
+      const inp = document.getElementById('lv4-todo-input');
+      if (inp && inp.value.trim()) {
+        state.lv4Todos.push({ id: Date.now(), text: inp.value.trim(), urgent: false, done: false });
+        renderStageBody();
+      }
+    }
+    function lv4ToggleTodo(id) {
+      const t = state.lv4Todos.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      renderStageBody();
+    }
+    function lv4ToggleUrgent(id) {
+      const t = state.lv4Todos.find(x => x.id === id);
+      if (t) t.urgent = !t.urgent;
+      renderStageBody();
+    }
+    function lv4UsePreset(idx) {
+      const presets = [
+        '幫我整一個「Saturnspark 午餐抽籤決定器」，要有日式丼飯、雲吞麵、海南雞飯、沙律、漢堡等選項，撳掣要有跳動動畫抽出今日午餐，介面要靚仔有現代感！',
+        '幫我整一個「Saturnspark 專注工作番茄鐘」，預設 25 分鐘倒數計時，有開始、暫停、重設掣，仲有一句鼓勵打氣字句，深色科技感設計！',
+        '幫我整一個「Saturnspark 下午茶夾錢計算機」，可以輸入總金額、人數、同埋有冇外賣運費，自動計出每人要夾幾多錢，撳掣一鍵複製收款訊息！'
+      ];
+      state.lv4AppIdea = presets[idx];
+      renderStageBody();
+    }
+    async function lv4BuildApp() {
+      state.lv4Building = true;
+      renderStageBody();
+      const sys = '你係頂尖前端工程師。請根據使用者要求，生成一個完整、單一檔案、可直接喺 iframe 運行嘅 HTML 網頁小工具（包含內聯 <style> 同 <script>）。只輸出純 HTML 代碼，唔好用 markdown 包住。';
+      const res = await callGeminiWithFallback(state.lv4AppIdea, sys, FALLBACK_CAPSTONE_HTML);
+      let html = res.text.trim();
+      if (html.startsWith('```')) html = html.replace(/^```[a-zA-Z]*\n?/, '').replace(/```$/, '').trim();
+      if (!html.includes('<html') && !html.includes('<body')) html = FALLBACK_CAPSTONE_HTML;
+      state.lv4GeneratedHtml = html;
+      state.lv4Building = false;
+      completeLevel(4);
+      renderStageBody();
+    }
+
+    // ==========================================
+    // 6. CERTIFICATE MODAL & PNG EXPORT
+    // ==========================================
+    function openCertModal() {
+      const totalXp = LEVELS.reduce((s, l) => (state.completedLevels.includes(l.id) ? s + l.xp : s), 0);
+      const todayStr = new Date().toLocaleDateString('zh-HK', { year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('cert-date-text').textContent = todayStr;
+      document.getElementById('cert-xp-text').textContent = totalXp;
+      document.getElementById('cert-id-text').textContent = state.certId;
+      updateCertPreview();
+      const m = document.getElementById('cert-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeCertModal() {
+      const m = document.getElementById('cert-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function updateCertPreview() {
+      const n = document.getElementById('cert-name-input').value.trim() || 'Saturnspark 傑出學員';
+      const d = document.getElementById('cert-dept-input').value.trim() || '創新發展部';
+      document.getElementById('cert-display-name').textContent = n;
+      document.getElementById('cert-display-dept').textContent = `所屬部門：${d}`;
+    }
+    function downloadCertificatePng() {
+      const canvas = document.getElementById('cert-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1600, H = 1130;
+      canvas.width = W;
+      canvas.height = H;
+
+      const displayName = document.getElementById('cert-name-input').value.trim() || 'Saturnspark 傑出學員';
+      const displayDept = document.getElementById('cert-dept-input').value.trim() || '創新發展部';
+      const totalXp = LEVELS.reduce((s, l) => (state.completedLevels.includes(l.id) ? s + l.xp : s), 0);
+      const todayStr = new Date().toLocaleDateString('zh-HK', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#ffffff');
+      bgGrad.addColorStop(1, '#f0f9ff');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 16;
+      ctx.strokeRect(40, 40, W - 80, H - 80);
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(64, 64, W - 128, H - 128);
+
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(40, 40, 80, 80);
+      ctx.fillRect(W - 120, 40, 80, 80);
+      ctx.fillRect(40, H - 120, 80, 80);
+      ctx.fillRect(W - 120, H - 120, 80, 80);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0284c7';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('SATURNSPARK AI ACADEMY  |  Saturnspark 人工智能訓練營', W / 2, 175);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 74px sans-serif';
+      ctx.fillText('畢 業 證 書', W / 2, 285);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('CERTIFICATE OF COMPLETION', W / 2, 335);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '28px sans-serif';
+      ctx.fillText('茲證明', W / 2, 420);
+
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 68px sans-serif';
+      ctx.fillText(displayName, W / 2, 515);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 280, 540);
+      ctx.lineTo(W / 2 + 280, 540);
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(`所屬部門：${displayDept}`, W / 2, 595);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '30px sans-serif';
+      ctx.fillText('已順利完成 3 小時《從零到寫程式：Saturnspark AI 實戰訓練營》全部課程，', W / 2, 680);
+      ctx.fillText('掌握 Prompt 詠唱、辦公自動化、AI 視覺設計及 Vibe Coding 開發技能，特發此狀。', W / 2, 730);
+
+      ctx.beginPath();
+      ctx.arc(W / 2, 875, 72, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+
+      ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('SATURNSPARK', W / 2, 868);
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('CERTIFIED', W / 2, 896);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`頒發日期：${todayStr}`, 130, 960);
+      ctx.fillText(`累積經驗值：${totalXp} XP`, 130, 1000);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(`證書編號：${state.certId}`, W - 130, 960);
+      ctx.fillText('簽發機構：Saturnspark AI Academy', W - 130, 1000);
+
+      const link = document.createElement('a');
+      link.download = `Saturnspark_AI_證書_${displayName}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      // Sync graduation record to Supabase Database
+      saveCertificateToSupabase({
+        cert_id: state.certId,
+        trainee_name: displayName,
+        department: displayDept,
+        total_xp: totalXp,
+        completed_at: new Date().toISOString()
+      });
+    }
+
+    // ==========================================
+    // 7. MASTER RENDER ORCHESTRATION
+    // ==========================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderStageBody() {
+      const bodyEl = document.getElementById('stage-body');
+      if (state.activeLevelId === 1) bodyEl.innerHTML = renderLevel1();
+      else if (state.activeLevelId === 2) bodyEl.innerHTML = renderLevel2();
+      else if (state.activeLevelId === 3) bodyEl.innerHTML = renderLevel3();
+      else if (state.activeLevelId === 4) {
+        bodyEl.innerHTML = renderLevel4();
+        const iframe = document.getElementById('capstone-iframe');
+        if (iframe && state.lv4GeneratedHtml) {
+          iframe.srcdoc = state.lv4GeneratedHtml;
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      const totalXp = LEVELS.reduce((s, l) => (state.completedLevels.includes(l.id) ? s + l.xp : s), 0);
+      const maxXp = LEVELS.reduce((s, l) => s + l.xp, 0);
+      const pct = Math.round((state.completedLevels.length / LEVELS.length) * 100);
+      const allDone = state.completedLevels.length === LEVELS.length;
+
+      document.getElementById('xp-display').textContent = `${totalXp} / ${maxXp} XP`;
+      document.getElementById('xp-bar').style.width = `${pct}%`;
+
+      const certBtn = document.getElementById('header-cert-btn');
+      const unlockBtn = document.getElementById('header-unlock-btn');
+      if (allDone) {
+        certBtn.classList.remove('hidden');
+        certBtn.classList.add('flex');
+        unlockBtn.classList.add('hidden');
+      } else {
+        certBtn.classList.add('hidden');
+        certBtn.classList.remove('flex');
+        unlockBtn.classList.remove('hidden');
+      }
+
+      // Render Level Stepper Cards
+      document.getElementById('level-cards-grid').innerHTML = LEVELS.map(lvl => {
+        const isDone = state.completedLevels.includes(lvl.id);
+        const isCurrent = state.activeLevelId === lvl.id;
+        const cardCls = isCurrent
+          ? 'bg-sky-50/90 border-sky-400 shadow-md shadow-sky-100 scale-[1.02]'
+          : isDone
+          ? 'bg-emerald-50/60 border-emerald-300 hover:border-emerald-400'
+          : 'bg-white border-slate-200 hover:border-sky-300';
+
+        return `
+          <button onclick="setActiveLevel(${lvl.id})" class="relative p-4 rounded-3xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${cardCls}">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r ${lvl.color}">${lvl.code}</span>
+              ${isDone ? '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>' : `<span class="text-[11px] text-slate-500 font-bold">${lvl.duration}</span>`}
+            </div>
+            <div>
+              <div class="text-sm font-black text-slate-800 leading-snug">${lvl.title}</div>
+              <div class="text-xs text-slate-500 truncate mt-0.5 font-medium">${lvl.subtitle}</div>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[11px]">
+              <span class="text-amber-600 font-extrabold">+${lvl.xp} XP</span>
+              <i data-lucide="${lvl.icon}" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </button>`;
+      }).join('');
+
+      // Render Stage Header
+      const cur = LEVELS.find(l => l.id === state.activeLevelId) || LEVELS[0];
+      const curDone = state.completedLevels.includes(cur.id);
+      document.getElementById('stage-header').innerHTML = `
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-black text-white bg-gradient-to-r ${cur.color}">${cur.code} • 建議時間 ${cur.duration}</span>
+            ${curDone ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center gap-1"><i data-lucide="trophy" class="w-3.5 h-3.5"></i> 徽章：${cur.badge}</span>` : ''}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800 pt-1">${cur.title}：${cur.subtitle}</h2>
+          <p class="text-sm text-slate-500 font-medium">${cur.description}</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <button ${state.activeLevelId === 1 ? 'disabled' : ''} onclick="setActiveLevel(${Math.max(1, state.activeLevelId - 1)})" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 transition cursor-pointer" title="上一關">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <button ${state.activeLevelId === LEVELS.length ? 'disabled' : ''} onclick="setActiveLevel(${Math.min(LEVELS.length, state.activeLevelId + 1)})" class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 disabled:opacity-30 text-sky-800 text-sm font-extrabold transition cursor-pointer">
+            下一關 <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+
+      // Render Bottom Badges
+      document.getElementById('badges-list').innerHTML = LEVELS.map(lvl => {
+        const unlocked = state.completedLevels.includes(lvl.id);
+        return `
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 border-2 ${unlocked ? 'bg-amber-50 border-amber-300 text-amber-700 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+            <i data-lucide="${unlocked ? 'unlock' : 'lock'}" class="w-3 h-3 ${unlocked ? 'text-amber-500' : ''}"></i>
+            ${lvl.badge}
+          </span>`;
+      }).join('');
+
+      renderStageBody();
+      updateApiLabel();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
